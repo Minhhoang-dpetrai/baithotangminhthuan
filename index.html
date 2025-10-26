@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hộp Quà Bí Ẩn</title>
+  <style>
+    body {
+      background: linear-gradient(120deg, #ffb6c1, #ffe4e1);
+      font-family: 'Comic Sans MS', sans-serif;
+      text-align: center;
+      overflow: hidden;
+    }
+    h1 {
+      color: #d6336c;
+      font-size: 40px;
+      margin-top: 40px;
+    }
+    .container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 50px;
+      flex-wrap: wrap;
+    }
+    .gift {
+      width: 120px;
+      height: 120px;
+      cursor: pointer;
+      transition: transform 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+    }
+    .gift:hover {
+      transform: scale(1.1);
+    }
+    .gift.opened {
+      opacity: 0.4;
+      filter: grayscale(100%);
+      cursor: not-allowed;
+      transform: none;
+    }
+    #message {
+      font-size: 45px;
+      color: red;
+      margin-top: 30px;
+      font-weight: bold;
+      display: none;
+      text-shadow: 2px 2px 4px #fff;
+    }
+    #ready-btn {
+      display: none;
+      padding: 15px 35px;
+      font-size: 24px;
+      background-color: #ff4d6d;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎁 Chọn Hộp Quà Bí Ẩn 🎁</h1>
+
+  <div class="container" id="giftContainer">
+    <img src="hopqua.jpg" class="gift" onclick="openGift(0)">
+    <img src="hopqua.jpg" class="gift" onclick="openGift(1)">
+    <img src="hopqua.jpg" class="gift" onclick="openGift(2)">
+    <img src="hopqua.jpg" class="gift" onclick="openGift(3)">
+  </div>
+
+  <div id="message"></div>
+  <button id="ready-btn" onclick="showPoem()">Sẵn sàng</button>
+
+  <audio id="correctSound" src="dungroi.m4a"></audio>
+  <audio id="wrongSound" src="kodung.mp3"></audio>
+
+  <script>
+    let opened = [false, false, false, false];
+    let openedCount = 0;
+
+    function openGift(index) {
+      const gifts = document.querySelectorAll('.gift');
+      const gift = gifts[index];
+      const msg = document.getElementById('message');
+      const wrongSound = document.getElementById('wrongSound');
+      const correctSound = document.getElementById('correctSound');
+
+      if (opened[index]) return; // không cho mở lại
+
+      opened[index] = true;
+      openedCount++;
+      gift.classList.add('opened'); // làm hộp mờ sau khi mở
+
+      // Nếu chưa mở 3 hộp
+      if (openedCount < 4) {
+      msg.textContent = "Ôi không phải hộp này!";
+msg.style.display = 'block';
+wrongSound.pause();         // dừng lại nếu đang chạy
+wrongSound.currentTime = 0; // tua về đầu
+wrongSound.play();
+
+setTimeout(() => {
+  msg.style.display = 'none';
+  wrongSound.pause();
+  wrongSound.currentTime = 0; // tua về đầu để lần sau phát lại
+}, 3000);
+    }
+      // Khi đã mở 3 hộp rồi → hộp còn lại là đúng
+      else {
+        msg.textContent = "🎉 Đã chọn đúng hộp quà này! 🎉";
+        msg.style.display = 'block';
+        document.getElementById('giftContainer').innerHTML = "";
+        correctSound.play();
+
+        setTimeout(() => {
+          msg.style.display = 'none';
+          document.getElementById('ready-btn').style.display = 'inline-block';
+        }, 1000);
+      }
+    }
+
+    function showPoem() {
+      // Chuyển sang file HTML khác, ví dụ "bai-tho.html"
+      window.location.href = "baitho.html";
+    }
+
+  </script>
+</body>
+</html>

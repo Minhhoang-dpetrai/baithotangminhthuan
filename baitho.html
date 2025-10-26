@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Bài Thơ Về Bạn Thuận</title>
+  <style>
+    body {
+      background: url("backgound.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Comic Sans MS', sans-serif;
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #e39e0a;
+      font-size: 40px;
+      text-shadow: 2px 2px 5px white;
+      position: absolute;
+      top: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #karaoke {
+      font-size: 26px;
+      color: #2403e3;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.8;
+      white-space: pre-line;
+      text-shadow: 0 0 6px white;
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    img {
+      width: 110px;
+      border-radius: 10px;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+      position: absolute;
+      display: none;
+      opacity: 0;
+      transition: opacity 1s, transform 0.8s;
+    }
+
+    img.show {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    #img1 { top: 25%; left: 15%; }
+    #img2 { top: 25%; right: 15%; }
+    #img3 { bottom: 25%; left: 25%; }
+    #img4 { bottom: 10%; right: 12%; }
+
+    #start-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 230, 235, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    #start-screen h2 {
+      font-size: 36px;
+      color: #d6336c;
+      text-shadow: 2px 2px 5px white;
+    }
+
+    #start-btn {
+      margin-top: 30px;
+      background-color: #ff6699;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      padding: 15px 40px;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+      transition: 0.3s;
+    }
+
+    #start-btn:hover {
+      background-color: #ff3366;
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <div id="start-screen">
+    <h2>💖 Bạn muốn đọc thơ không? 💖</h2>
+    <button id="start-btn">Bắt đầu</button>
+  </div>
+
+  <h1 style="display:none;">💖 Bài Thơ Về Bạn Tôi 💖</h1>
+
+  <div id="karaoke" style="display:none;"></div>
+
+  <img id="img1" src="hinh1.jpg">
+  <img id="img2" src="hinh2.jpg">
+  <img id="img3" src="hinh3.jpg">
+  <img id="img4" src="hinh4.jpg">
+
+  <audio id="music" src="xinchao.mp3"></audio>
+
+  <script>
+    const lines = [
+      "Nhìn Thuận ngây ngô quá\nCặp đít thì chà bá\nAi nhìn cũng ngất ngây,\nLòng say như gió cuốn.",
+      "Có hôm đi học trễ\nBạn tạt đầu xe tải\nXém ăn chuối nguyên nải\nMay mà vẫn né kịp.",
+      "Có năm hồi lớp tám\nNgồi học cứ nhớ nhà\nLúc thì quay lên xuống\nCòn không thì gác chân."
+    ];
+
+    const karaokeDiv = document.getElementById("karaoke");
+    const music = document.getElementById("music");
+    const startScreen = document.getElementById("start-screen");
+    const startBtn = document.getElementById("start-btn");
+    const title = document.querySelector("h1");
+
+    const imgs = [
+      document.getElementById("img1"),
+      document.getElementById("img2"),
+      document.getElementById("img3"),
+      document.getElementById("img4")
+    ];
+
+    startBtn.addEventListener("click", () => {
+      startScreen.style.display = "none";
+      title.style.display = "block";
+      karaokeDiv.style.display = "block";
+      music.play();
+      showPoem();
+    });
+
+    let stanza = 0;
+    let imgIndex = 0;
+
+    function showPoem() {
+      const linesInStanza = lines[stanza].split("\n");
+      showLine(0, linesInStanza);
+    }
+
+    function showLine(lineNum, linesInStanza) {
+      const span = document.createElement("span");
+      karaokeDiv.appendChild(span);
+
+      let i = 0;
+      const text = linesInStanza[lineNum];
+      const interval = setInterval(() => {
+        span.textContent = text.substring(0, i);
+        i++;
+        if (i > text.length) {
+          clearInterval(interval);
+          karaokeDiv.appendChild(document.createElement("br"));
+
+          // hiện ảnh theo điều kiện
+          if ((stanza === 0 && lineNum === linesInStanza.length - 1) || // hết khổ 1
+              (stanza === 1 && (lineNum === 0 || lineNum === linesInStanza.length - 1)) || // dòng 1 và cuối khổ 2
+              (stanza === 2 && lineNum === linesInStanza.length - 1)) { // hết khổ 3
+            if (imgIndex < imgs.length) {
+              const img = imgs[imgIndex];
+              img.style.display = "block";
+              setTimeout(() => img.classList.add("show"), 50);
+              imgIndex++;
+            }
+          }
+
+          // tiếp dòng
+          if (lineNum + 1 < linesInStanza.length) {
+            setTimeout(() => showLine(lineNum + 1, linesInStanza), 1200);
+          } else {
+            stanza++;
+            if (stanza < lines.length) {
+              karaokeDiv.appendChild(document.createElement("br"));
+              setTimeout(showPoem, 1200);
+            }
+          }
+        }
+      }, 100);
+    }
+  </script>
+</body>
+</html>
